@@ -74,8 +74,9 @@ section, header, footer{position:relative; z-index:1;}
 .cursor-ring.active span{ opacity:1; }
 .cursor-ring.dark{ background:var(--ink); }
 .cursor-ring.dark span{ color:var(--paper); }
-.trail{ position:fixed; top:0; left:0; width:5px; height:5px; border-radius:50%; background:var(--coral); pointer-events:none; z-index:9997; transform:translate(-50%,-50%); }
-@media (hover:none){ .cursor-dot,.cursor-ring,.trail{display:none;} body{cursor:auto;} }
+.trail-canvas{ position:fixed; inset:0; z-index:9997; pointer-events:none; }
+@media (hover:none){ .cursor-dot,.cursor-ring,.trail-canvas{display:none;} body{cursor:auto;} }
+#heroWebGL{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
 
 /* ---------------- floating shapes ---------------- */
 .shapes{ position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
@@ -270,6 +271,7 @@ nav a:hover::after{ width:100%; }
 <div class="pl-panel" style="left:75%;"></div>
 
 <div class="progress" id="progress"></div>
+<canvas class="trail-canvas" id="trailCanvas"></canvas>
 <div class="cursor-dot" id="cursorDot"></div>
 <div class="cursor-ring" id="cursorRing"><span id="cursorLabel"></span></div>
 
@@ -316,6 +318,7 @@ nav a:hover::after{ width:100%; }
 </header>
 
 <section class="hero" id="top">
+  <canvas id="heroWebGL"></canvas>
   <div class="hero-bg-word">ship</div>
   <div class="hero-eyebrow"><span class="line" id="eyebrowLine"></span> Full Stack Developer · MERN · Game Dev</div>
   <h1>
@@ -501,6 +504,7 @@ nav a:hover::after{ width:100%; }
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
@@ -638,20 +642,92 @@ window.addEventListener('mousemove', (e)=>{
   ringX(e.clientX); ringY(e.clientY);
 });
 
-// comet trail
-const trailCount = 6;
-const trailEls = [];
-for(let i=0;i<trailCount;i++){
-  const t = document.createElement('div');
-  t.className = 'trail';
-  t.style.opacity = (1 - i/trailCount) * 0.5;
-  t.style.width = t.style.height = (7 - i*0.8) + 'px';
-  document.body.appendChild(t);
-  trailEls.push({ el:t, setX: gsap.quickTo(t,'x',{duration:.2+i*0.05, ease:'power2'}), setY: gsap.quickTo(t,'y',{duration:.2+i*0.05, ease:'power2'}) });
-}
-window.addEventListener('mousemove', (e)=>{
-  trailEls.forEach(t=>{ t.setX(e.clientX); t.setY(e.clientY); });
-});
+// ============ PHYSICS-BASED CURSOR TRAIL ============
+// Real particle simulation: velocity inherited from cursor motion, gravity,
+// drag, edge-bounce, and pairwise elastic collisions between particles.
+(function(){
+  const canvas = document.getElementById('trailCanvas');
+  const tctx = canvas.getContext('2d');
+  function resizeTrail(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resizeTrail();
+  window.addEventListener('resize', resizeTrail);
+
+  const palette = ['#cdfb4f', '#ff4d3d', '#7a5cff', '#111008'];
+  const MAX_PARTICLES = 70;
+  let particles = [];
+  let lastX = null, lastY = null;
+
+  window.addEventListener('mousemove', (e)=>{
+    const vx = lastX === null ? 0 : (e.clientX - lastX);
+    const vy = lastY === null ? 0 : (e.clientY - lastY);
+    lastX = e.clientX; lastY = e.clientY;
+    if(particles.length < MAX_PARTICLES){
+      particles.push({
+        x: e.clientX, y: e.clientY,
+        vx: vx*0.28 + (Math.random()-0.5)*1.6,
+        vy: vy*0.28 + (Math.random()-0.5)*1.6,
+        r: 2.5 + Math.random()*3.5,
+        life: 1,
+        color: palette[Math.floor(Math.random()*palette.length)]
+      });
+    }
+  });
+
+  function physicsStep(){
+    const n = particles.length;
+    // integrate motion: gravity + drag + edge collisions
+    for(let i=0;i<n;i++){
+      const p = particles[i];
+      p.vy += 0.025;              // gravity
+      p.vx *= 0.99; p.vy *= 0.99; // air drag
+      p.x += p.vx; p.y += p.vy;
+      p.life -= 0.012;
+
+      if(p.x - p.r < 0){ p.x = p.r; p.vx *= -0.7; }
+      if(p.x + p.r > canvas.width){ p.x = canvas.width - p.r; p.vx *= -0.7; }
+      if(p.y - p.r < 0){ p.y = p.r; p.vy *= -0.7; }
+      if(p.y + p.r > canvas.height){ p.y = canvas.height - p.r; p.vy *= -0.7; }
+    }
+    // pairwise elastic-ish collisions (cheap O(n^2), n is capped and small)
+    for(let i=0;i<n;i++){
+      for(let j=i+1;j<n;j++){
+        const a = particles[i], b = particles[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.sqrt(dx*dx + dy*dy) || 0.0001;
+        const minDist = a.r + b.r;
+        if(dist < minDist){
+          const overlap = (minDist - dist) / 2;
+          const nx = dx/dist, ny = dy/dist;
+          a.x -= nx*overlap; a.y -= ny*overlap;
+          b.x += nx*overlap; b.y += ny*overlap;
+          const avx = a.vx, avy = a.vy;
+          a.vx = b.vx*0.5; a.vy = b.vy*0.5;
+          b.vx = avx*0.5; b.vy = avy*0.5;
+        }
+      }
+    }
+    particles = particles.filter(p => p.life > 0);
+  }
+
+  function drawTrail(){
+    tctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      tctx.globalAlpha = Math.max(p.life,0) * 0.85;
+      tctx.fillStyle = p.color;
+      tctx.beginPath();
+      tctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      tctx.fill();
+    });
+    tctx.globalAlpha = 1;
+  }
+
+  function trailLoop(){
+    physicsStep();
+    drawTrail();
+    requestAnimationFrame(trailLoop);
+  }
+  trailLoop();
+})();
 
 const labels = { view:'VIEW', mail:'MAIL', go:'OPEN', call:'CALL' };
 document.querySelectorAll('[data-cursor]').forEach(el=>{
@@ -1135,6 +1211,96 @@ function toggleMatrix(){
   overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
 
   window.openSnakeGame = open;
+})();
+
+/* ================= WEBGL HERO BACKGROUND (three.js) ================= */
+(function(){
+  const canvas = document.getElementById('heroWebGL');
+  const heroSection = document.getElementById('top');
+  if(!canvas || !heroSection || typeof THREE === 'undefined') return;
+
+  let w = heroSection.clientWidth, h = heroSection.clientHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, w/h, 0.1, 100);
+  camera.position.set(0, 0, 7);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // main wireframe polyhedron — ink-colored, matches the site's line-art shapes
+  const ico = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.05, 1),
+    new THREE.MeshBasicMaterial({ color:0x111008, wireframe:true, transparent:true, opacity:0.4 })
+  );
+  group.add(ico);
+
+  // thin orbiting ring — coral accent
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(3.05, 0.015, 8, 100),
+    new THREE.MeshBasicMaterial({ color:0xff4d3d, transparent:true, opacity:0.55 })
+  );
+  torus.rotation.x = Math.PI / 3;
+  group.add(torus);
+
+  const torus2 = new THREE.Mesh(
+    new THREE.TorusGeometry(3.5, 0.012, 8, 100),
+    new THREE.MeshBasicMaterial({ color:0x7a5cff, transparent:true, opacity:0.4 })
+  );
+  torus2.rotation.x = -Math.PI / 4;
+  torus2.rotation.y = Math.PI / 5;
+  group.add(torus2);
+
+  // scattered point cloud — lime, like a tiny star field
+  const count = 130;
+  const positions = new Float32Array(count * 3);
+  for(let i=0;i<count;i++){
+    const r = 3.7 + Math.random()*1.7;
+    const theta = Math.random()*Math.PI*2;
+    const phi = Math.acos((Math.random()*2)-1);
+    positions[i*3]   = r*Math.sin(phi)*Math.cos(theta);
+    positions[i*3+1] = r*Math.sin(phi)*Math.sin(theta);
+    positions[i*3+2] = r*Math.cos(phi);
+  }
+  const ptGeo = new THREE.BufferGeometry();
+  ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const points = new THREE.Points(ptGeo, new THREE.PointsMaterial({ color:0x9be600, size:0.035, transparent:true, opacity:0.75 }));
+  group.add(points);
+
+  // mouse-reactive tilt (lerped, not snapped)
+  let targetRotX = 0, targetRotY = 0;
+  window.addEventListener('mousemove', (e)=>{
+    targetRotY = ((e.clientX / window.innerWidth) - 0.5) * 0.6;
+    targetRotX = ((e.clientY / window.innerHeight) - 0.5) * 0.4;
+  });
+
+  function resizeWebGL(){
+    w = heroSection.clientWidth; h = heroSection.clientHeight;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', resizeWebGL);
+
+  gsap.ticker.add(()=>{
+    ico.rotation.y += 0.0018;
+    ico.rotation.x += 0.0009;
+    torus.rotation.z += 0.0012;
+    torus2.rotation.z -= 0.0009;
+    points.rotation.y -= 0.0006;
+    group.rotation.y += (targetRotY - group.rotation.y) * 0.04;
+    group.rotation.x += (targetRotX - group.rotation.x) * 0.04;
+    renderer.render(scene, camera);
+  });
+
+  // fade the whole thing out as the user scrolls past the hero
+  ScrollTrigger.create({
+    trigger: heroSection, start:'top top', end:'bottom top', scrub:true,
+    onUpdate: (self)=>{ canvas.style.opacity = 1 - self.progress; }
+  });
 })();
 
 /* ================= KONAMI CODE EASTER EGG ================= */
