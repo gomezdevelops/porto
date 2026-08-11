@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — DEV_NAME</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+
+/* PAGE HEADER */
+.page-header {
+  min-height: 50vh;
+  display: flex; align-items: flex-end;
+  padding: 0 64px 72px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.ph-grid { position:absolute;inset:0;
+  background-image: linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 40%, black 70%, transparent 100%);
+}
+.ph-glow {
+  position:absolute; bottom:-100px; left:10%;
+  width:500px; height:400px;
+  background: radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%);
+  pointer-events:none;
+}
+.ph-content { position:relative; z-index:1; }
+.ph-eyebrow { font-family:var(--font-mono); font-size:11px; color:var(--c-cyan); letter-spacing:4px; text-transform:uppercase; margin-bottom:20px; display:flex; align-items:center; gap:14px; }
+.ph-eyebrow::before { content:''; width:28px; height:1px; background:var(--c-cyan); }
+.ph-title { font-family:var(--font-head); font-size:clamp(52px,8vw,96px); font-weight:800; line-height:0.95; letter-spacing:-3px; }
+.ph-title .ghost { color:transparent; -webkit-text-stroke:1px rgba(0,229,255,0.2); display:block; }
+.ph-title .solid { color:var(--text-0); display:block; }
+
+/* INTRO */
+#intro { background:var(--bg-1); }
+.intro-grid {
+  display:grid; grid-template-columns:5fr 4fr; gap:80px; align-items:start;
+}
+.intro-text {}
+.intro-lead {
+  font-family:var(--font-head);
+  font-size:clamp(20px,2.5vw,26px);
+  font-weight:600;
+  line-height:1.5;
+  margin-bottom:32px;
+  color:var(--text-0);
+}
+.intro-lead .hi { color:var(--c-cyan); }
+.intro-p { font-size:16px; line-height:1.9; color:var(--text-1); margin-bottom:18px; }
+
+.intro-aside {}
+.aside-card {
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  padding:36px 32px;
+  margin-bottom:16px;
+  position:relative;
+}
+.aside-card::before {
+  content:'';
+  position:absolute; top:0; left:0;
+  width:3px; height:100%;
+  background:linear-gradient(to bottom, var(--c-cyan), var(--c-violet));
+}
+.ac-label { font-family:var(--font-mono); font-size:10px; color:var(--c-cyan); letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.ac-val { font-family:var(--font-head); font-size:16px; font-weight:600; }
+.ac-val.green { color:var(--c-green); }
+.ac-val.multi { font-size:13px; font-weight:400; color:var(--text-1); line-height:1.8; }
+
+/* SKILLS */
+#skills-section { background:var(--bg-0); }
+.skills-two-col {
+  display:grid; grid-template-columns:1fr 1fr; gap:80px;
+}
+.skills-col-title {
+  font-family:var(--font-head); font-size:18px; font-weight:700;
+  margin-bottom:36px;
+  display:flex; align-items:center; gap:12px;
+  color:var(--text-0);
+}
+.skills-col-title::after { content:''; flex:1; height:1px; background:var(--line); }
+
+.skill-bar { margin-bottom:28px; }
+.sb-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+.sb-name { font-family:var(--font-mono); font-size:12px; color:var(--text-0); letter-spacing:1px; }
+.sb-pct  { font-family:var(--font-mono); font-size:11px; color:var(--c-cyan); }
+.sb-track { height:2px; background:rgba(255,255,255,0.06); position:relative; }
+.sb-fill {
+  height:100%; width:0;
+  background:linear-gradient(90deg, var(--c-violet), var(--c-cyan));
+  position:relative;
+  transition:width 1.4s cubic-bezier(0.16,1,0.3,1);
+}
+.sb-fill::after {
+  content:''; position:absolute; right:-1px; top:-3px;
+  width:8px; height:8px;
+  border:1px solid var(--c-cyan); transform:rotate(45deg);
+  background:var(--bg-0);
+}
+
+.chip-grid { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+.chip {
+  font-family:var(--font-mono); font-size:11px;
+  color:var(--text-1); background:var(--bg-2);
+  border:1px solid var(--line);
+  padding:8px 16px; letter-spacing:1px;
+  transition:all 0.2s; cursor:default;
+}
+.chip:hover { color:var(--c-cyan); border-color:var(--line-md); background:var(--bg-3); }
+.chip.game { border-left:2px solid var(--c-cyan); }
+.chip.web  { border-left:2px solid var(--c-violet); }
+
+/* TIMELINE */
+#experience { background:var(--bg-1); }
+.timeline { position:relative; padding-left:28px; }
+.timeline::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:1px;
+  background:linear-gradient(to bottom, var(--c-cyan) 0%, var(--c-violet) 50%, transparent 100%);
+}
+.tl-item { position:relative; padding-left:36px; margin-bottom:64px; }
+.tl-item::before {
+  content:''; position:absolute; left:-32px; top:8px;
+  width:9px; height:9px;
+  border:1px solid var(--c-cyan); background:var(--bg-1); transform:rotate(45deg);
+}
+.tl-item::after {
+  content:''; position:absolute; left:-29px; top:11px;
+  width:3px; height:3px; background:var(--c-cyan); transform:rotate(45deg);
+}
+.tl-year  { font-family:var(--font-mono); font-size:10px; color:var(--c-cyan); letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; }
+.tl-title { font-family:var(--font-head); font-size:22px; font-weight:700; margin-bottom:6px; }
+.tl-co    { font-size:14px; color:var(--c-violet); font-weight:500; margin-bottom:14px; }
+.tl-desc  { font-size:14px; line-height:1.85; color:var(--text-1); max-width:580px; }
+.tl-tags  { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.tl-tag   { font-family:var(--font-mono); font-size:10px; color:var(--text-2); border:1px solid var(--line); padding:4px 10px; letter-spacing:1px; }
+
+/* PERSONALITY */
+#personality { background:var(--bg-0); }
+.trait-grid {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+}
+.trait-card {
+  background:var(--bg-1); padding:44px 36px;
+  border:1px solid transparent;
+  transition:border-color 0.3s, background 0.3s;
+  position:relative; overflow:hidden;
+}
+.trait-card:hover { background:var(--bg-2); border-color:var(--line-md); }
+.trait-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:2px; background:linear-gradient(90deg,var(--c-cyan),var(--c-violet));
+  transform:scaleX(0); transform-origin:left; transition:transform 0.4s var(--ease-out);
+}
+.trait-card:hover::after { transform:scaleX(1); }
+.trait-icon { font-size:32px; margin-bottom:20px; }
+.trait-title { font-family:var(--font-head); font-size:17px; font-weight:700; margin-bottom:12px; }
+.trait-desc  { font-size:14px; line-height:1.8; color:var(--text-1); }
+
+@media(max-width:900px){
+  .page-header { padding:0 24px 56px; }
+  .intro-grid { grid-template-columns:1fr; gap:40px; }
+  .skills-two-col { grid-template-columns:1fr; gap:40px; }
+  .trait-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-transition"></div>
+<div id="cur-dot"></div><div id="cur-ring"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">DN<span class="logo-dot"></span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="web.html">Web Dev</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="ph-grid"></div>
+  <div class="ph-glow"></div>
+  <div class="ph-content">
+    <div class="ph-eyebrow">The Developer</div>
+    <h1 class="ph-title">
+      <span class="ghost">ABOUT</span>
+      <span class="solid">ME</span>
+    </h1>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section id="intro" class="s-wrap">
+  <div class="intro-grid">
+    <div class="intro-text">
+      <p class="intro-lead reveal">
+        I'm <span class="hi">DEV_NAME</span> — a developer who refuses to stay in one lane.
+        I build games that feel alive and web apps that perform.
+      </p>
+      <p class="intro-p reveal">Started modding games at 14, shipped my first commercial title at 20, and never stopped building. I'm obsessed with the intersection of performance and craft — whether that's a buttery 144fps shooter or a sub-100ms API response.</p>
+      <p class="intro-p reveal">On the game side: Unity, Unreal Engine 5, procedural systems, AI behaviour trees, custom physics, and multiplayer netcode. On the web side: React, Next.js, full-stack TypeScript, databases, and cloud infrastructure.</p>
+      <p class="intro-p reveal">I work solo, in small teams, and as a freelancer. Every project gets the same obsessive attention — design, code, shipping, iteration.</p>
+    </div>
+    <div class="intro-aside reveal reveal-d2">
+      <div class="aside-card">
+        <div class="ac-label">Status</div>
+        <div class="ac-val green">● Available for Projects</div>
+      </div>
+      <div class="aside-card">
+        <div class="ac-label">Location</div>
+        <div class="ac-val">Remote / Worldwide</div>
+      </div>
+      <div class="aside-card">
+        <div class="ac-label">Specialisations</div>
+        <div class="ac-val multi">Game Development (FPS, RPG, Indie)<br>Full-Stack Web Development<br>Game Design & Systems Architecture</div>
+      </div>
+      <div class="aside-card">
+        <div class="ac-label">Currently Building</div>
+        <div class="ac-val multi">🎮 Stealth game project<br>🌐 SaaS dashboard product</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills-section" class="s-wrap">
+  <div class="s-eyebrow reveal">Expertise</div>
+  <h2 class="s-title reveal">Skills & <span class="hi">Tech Stack</span></h2>
+  <div class="skills-two-col">
+    <div>
+      <div class="skills-col-title reveal">🎮 Game Dev</div>
+      <div class="skill-bar reveal">
+        <div class="sb-row"><span class="sb-name">Unity 3D / C#</span><span class="sb-pct">96%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="96%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d1">
+        <div class="sb-row"><span class="sb-name">Unreal Engine 5</span><span class="sb-pct">88%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="88%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d2">
+        <div class="sb-row"><span class="sb-name">C++ / Blueprints</span><span class="sb-pct">82%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="82%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d3">
+        <div class="sb-row"><span class="sb-name">HLSL Shader Code</span><span class="sb-pct">80%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="80%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d4">
+        <div class="sb-row"><span class="sb-name">Procedural Generation</span><span class="sb-pct">91%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="91%"></div></div>
+      </div>
+      <div class="chip-grid reveal">
+        <span class="chip game">Physics Systems</span>
+        <span class="chip game">Behaviour Trees</span>
+        <span class="chip game">Multiplayer / Netcode</span>
+        <span class="chip game">Level Design</span>
+        <span class="chip game">Steam Publishing</span>
+        <span class="chip game">Itch.io</span>
+      </div>
+    </div>
+    <div>
+      <div class="skills-col-title reveal">🌐 Web Dev</div>
+      <div class="skill-bar reveal">
+        <div class="sb-row"><span class="sb-name">React / Next.js</span><span class="sb-pct">94%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="94%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d1">
+        <div class="sb-row"><span class="sb-name">TypeScript</span><span class="sb-pct">92%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="92%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d2">
+        <div class="sb-row"><span class="sb-name">Node.js / Express</span><span class="sb-pct">88%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="88%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d3">
+        <div class="sb-row"><span class="sb-name">PostgreSQL / MongoDB</span><span class="sb-pct">84%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="84%"></div></div>
+      </div>
+      <div class="skill-bar reveal reveal-d4">
+        <div class="sb-row"><span class="sb-name">UI/UX Design (Figma)</span><span class="sb-pct">78%</span></div>
+        <div class="sb-track"><div class="sb-fill skill-fill" data-w="78%"></div></div>
+      </div>
+      <div class="chip-grid reveal">
+        <span class="chip web">REST / GraphQL</span>
+        <span class="chip web">Tailwind CSS</span>
+        <span class="chip web">WebGL / Three.js</span>
+        <span class="chip web">Docker / CI/CD</span>
+        <span class="chip web">AWS / Vercel</span>
+        <span class="chip web">Prisma ORM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="s-wrap">
+  <div class="s-eyebrow reveal">Career</div>
+  <h2 class="s-title reveal">Experience <span class="hiv">Log</span></h2>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-year">2023 — Present</div>
+      <div class="tl-title">Indie Developer & Freelancer</div>
+      <div class="tl-co">Self-Employed · Remote</div>
+      <p class="tl-desc">Full-cycle game and web development. Shipped 3 commercial games on Steam, 2 in active development. Delivered 15+ freelance web projects including SaaS apps, game landing pages, and dashboards.</p>
+      <div class="tl-tags"><span class="tl-tag">Unity</span><span class="tl-tag">UE5</span><span class="tl-tag">Next.js</span><span class="tl-tag">Solo</span></div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-year">2021 — 2023</div>
+      <div class="tl-title">Junior Game Developer</div>
+      <div class="tl-co">Voidframe Studios · Remote</div>
+      <p class="tl-desc">Shipped a FPS title with 50K+ owners. Built weapon systems, player controller, and AI state machines in UE5. Also led the game's promotional website and Steam page front-end.</p>
+      <div class="tl-tags"><span class="tl-tag">Unreal Engine 5</span><span class="tl-tag">C++</span><span class="tl-tag">React</span><span class="tl-tag">AI</span></div>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-year">2019 — 2021</div>
+      <div class="tl-title">Gameplay Programmer Intern → Junior</div>
+      <div class="tl-co">Krait Interactive · On-Site</div>
+      <p class="tl-desc">Started as intern, promoted mid-contract. Built core movement systems, prototyped 4 mechanics that shipped. Built the studio's internal project management web tool on the side.</p>
+      <div class="tl-tags"><span class="tl-tag">Unity</span><span class="tl-tag">C#</span><span class="tl-tag">Node.js</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERSONALITY -->
+<section id="personality" class="s-wrap">
+  <div class="s-eyebrow reveal">The Human Part</div>
+  <h2 class="s-title reveal">How I <span class="hi">Work</span></h2>
+  <div class="trait-grid">
+    <div class="trait-card reveal">
+      <div class="trait-icon">⚡</div>
+      <div class="trait-title">Obsessively Detail-Oriented</div>
+      <p class="trait-desc">I notice when the button response feels 4ms too slow. I rewrite code that "works" if it doesn't feel right. Craft matters at every level.</p>
+    </div>
+    <div class="trait-card reveal reveal-d1">
+      <div class="trait-icon">🔁</div>
+      <div class="trait-title">Ship Early, Iterate Fast</div>
+      <p class="trait-desc">I'd rather get something real in front of users on day 30 than a "perfect" product on day 300. Feedback loops are sacred.</p>
+    </div>
+    <div class="trait-card reveal reveal-d2">
+      <div class="trait-icon">🧠</div>
+      <div class="trait-title">Systems Thinker</div>
+      <p class="trait-desc">Whether it's a game economy or a database schema — I design for emergence, edge cases, and long-term maintainability from day one.</p>
+    </div>
+    <div class="trait-card reveal reveal-d3">
+      <div class="trait-icon">🤝</div>
+      <div class="trait-title">Clear Communicator</div>
+      <p class="trait-desc">No ghost updates, no mystery. You'll always know where things are, what's blocked, and what's shipping next. Async-first, documentation-positive.</p>
+    </div>
+    <div class="trait-card reveal reveal-d4">
+      <div class="trait-icon">🎮</div>
+      <div class="trait-title">Genuine Gamer</div>
+      <p class="trait-desc">I play what I build and I build what I'd want to play. That perspective changes everything — feel, pacing, player trust.</p>
+    </div>
+    <div class="trait-card reveal reveal-d4">
+      <div class="trait-icon">🌐</div>
+      <div class="trait-title">Cross-Discipline Thinking</div>
+      <p class="trait-desc">Game dev makes my web work more performant. Web dev makes my game UI more intuitive. Both skills reinforce each other.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-copy">© 2025 DEV_NAME · All rights reserved</div>
+  <nav class="f-nav">
+    <a href="index.html">Home</a><a href="games.html">Games</a><a href="web.html">Web</a><a href="contact.html">Contact</a>
+  </nav>
+  <div class="f-status"><div class="f-dot"></div>Open to work</div>
+</footer>
+
+<script src="shared.js"></script>
+</body>
+</html>

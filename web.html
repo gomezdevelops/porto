@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Dev — DEV_NAME</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+
+.page-header {
+  min-height:50vh; display:flex; align-items:flex-end;
+  padding:0 64px 72px; position:relative; overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.ph-grid { position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 40%,black 70%,transparent 100%);
+}
+.ph-glow-web {
+  position:absolute;bottom:-80px;left:5%;
+  width:700px;height:500px;
+  background:radial-gradient(circle,rgba(0,229,255,0.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.ph-eyebrow { font-family:var(--font-mono);font-size:11px;color:var(--c-cyan);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:14px; }
+.ph-eyebrow::before { content:'';width:28px;height:1px;background:var(--c-cyan); }
+.ph-title { font-family:var(--font-head);font-size:clamp(52px,8vw,96px);font-weight:800;line-height:0.95;letter-spacing:-3px; }
+.ph-title .ghost { color:transparent;-webkit-text-stroke:1px rgba(0,229,255,0.2);display:block; }
+.ph-title .solid { color:var(--text-0);display:block; }
+
+/* PROJECTS GRID */
+#web-projects { background:var(--bg-0); padding:80px 64px; }
+.wp-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:2px;
+}
+.wp-card {
+  background:var(--bg-1); position:relative; overflow:hidden;
+  cursor:none; border:1px solid transparent;
+  transition:border-color 0.3s;
+}
+.wp-card:hover { border-color:var(--line-md); }
+.wp-card.wide { grid-column:span 2; }
+
+.wp-thumb {
+  width:100%; aspect-ratio:16/8;
+  position:relative; overflow:hidden;
+  background:var(--bg-2);
+}
+.wp-card.wide .wp-thumb { aspect-ratio:16/7; }
+.wp-thumb-inner { position:absolute;inset:0; transition:transform 0.6s var(--ease-out); }
+.wp-card:hover .wp-thumb-inner { transform:scale(1.03); }
+
+/* Fake browser mockup inside thumbnail */
+.browser-mock {
+  position:absolute; inset:16px;
+  background:var(--bg-0); border-radius:8px 8px 4px 4px;
+  overflow:hidden; border:1px solid rgba(255,255,255,0.06);
+}
+.bm-bar {
+  height:28px; background:rgba(255,255,255,0.04);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex; align-items:center; padding:0 12px; gap:6px;
+}
+.bm-dot { width:8px;height:8px;border-radius:50%; }
+.bm-dot.r{background:rgba(244,63,94,0.5);}
+.bm-dot.y{background:rgba(251,191,36,0.5);}
+.bm-dot.g{background:rgba(16,185,129,0.5);}
+.bm-url {
+  flex:1; margin-left:8px; height:14px; background:rgba(255,255,255,0.04);
+  border-radius:3px; display:flex; align-items:center; padding:0 8px;
+  font-family:var(--font-mono); font-size:9px; color:var(--text-2); letter-spacing:1px;
+  max-width:200px;
+}
+.bm-content { position:relative; overflow:hidden; }
+
+/* Dashboard style content */
+.bm-dashboard {
+  padding:16px;
+  background:var(--bg-0);
+}
+.bm-dash-nav {
+  height:32px; background:var(--bg-2); border-radius:4px; margin-bottom:12px;
+  display:flex; align-items:center; padding:0 12px; gap:16px;
+}
+.bm-nav-item {
+  height:8px; border-radius:2px; background:rgba(255,255,255,0.06);
+}
+.bm-dash-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;
+}
+.bm-metric {
+  background:var(--bg-3); border-radius:4px; padding:10px;
+  border:1px solid var(--line);
+}
+.bm-metric-val { font-family:var(--font-head); font-size:14px; font-weight:700; color:var(--c-cyan); }
+.bm-metric-label { font-family:var(--font-mono); font-size:7px; color:var(--text-2); letter-spacing:1px; margin-top:3px; }
+.bm-chart-row { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+.bm-chart-block { background:var(--bg-3); border-radius:4px; padding:10px; border:1px solid var(--line); }
+.bm-chart-title { font-family:var(--font-mono); font-size:8px; color:var(--text-2); margin-bottom:8px; letter-spacing:1px; }
+.bm-bars { display:flex; align-items:flex-end; gap:4px; height:40px; }
+.bm-bar-item { flex:1; background:var(--c-cyan); border-radius:2px 2px 0 0; opacity:0.3; }
+.bm-bar-item.hi { opacity:0.8; }
+.bm-bar-item.md { opacity:0.5; }
+.bm-list { display:flex; flex-direction:column; gap:5px; }
+.bm-list-item { display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--line); }
+.bm-li-label { font-family:var(--font-mono); font-size:7px; color:var(--text-1); }
+.bm-li-val   { font-family:var(--font-mono); font-size:7px; color:var(--c-green); }
+
+/* Ecommerce style */
+.bm-ecom { padding:16px; background:linear-gradient(135deg,#030818 0%,#080520 100%); }
+.bm-hero-strip { height:60px; background:rgba(168,85,247,0.12); border-radius:4px; margin-bottom:10px; display:flex;align-items:center;padding:0 12px; gap:12px; }
+.bm-hero-text { flex:1; }
+.bm-hs-t { height:8px;background:rgba(255,255,255,0.15);border-radius:2px;margin-bottom:5px;width:60%; }
+.bm-hs-s { height:6px;background:rgba(255,255,255,0.06);border-radius:2px;width:40%; }
+.bm-hs-btn { height:20px;width:50px;background:var(--c-violet);border-radius:2px;opacity:0.7; }
+.bm-prod-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
+.bm-prod { background:rgba(255,255,255,0.03);border-radius:4px;overflow:hidden;border:1px solid var(--line); }
+.bm-prod-img { height:28px;background:rgba(168,85,247,0.15); }
+.bm-prod-info { padding:5px 6px; }
+.bm-prod-name { height:5px;background:rgba(255,255,255,0.1);border-radius:1px;margin-bottom:3px; }
+.bm-prod-price { height:5px;background:rgba(0,229,255,0.3);border-radius:1px;width:50%; }
+
+/* Game landing page style */
+.bm-gamelp { padding:0; background:linear-gradient(135deg,#0a0305 0%,#08030d 100%); }
+.bm-glp-hero { height:70px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center; }
+.bm-glp-bg { position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(244,63,94,0.25) 0%,transparent 60%); }
+.bm-glp-title { font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:2px;color:var(--text-0);position:relative;z-index:1; }
+.bm-glp-content { padding:10px 12px; }
+.bm-glp-row { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
+.bm-glp-feat { background:rgba(244,63,94,0.06);border:1px solid rgba(244,63,94,0.15);border-radius:3px;padding:6px; }
+.bm-glp-fi { height:6px;background:rgba(244,63,94,0.3);border-radius:1px;margin-bottom:4px;width:70%; }
+.bm-glp-ft { height:5px;background:rgba(255,255,255,0.08);border-radius:1px; }
+
+/* SaaS style */
+.bm-saas { padding:16px; background:var(--bg-0); }
+.bm-saas-header { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px; }
+.bm-saas-logo { font-family:var(--font-head);font-size:11px;font-weight:700;color:var(--c-cyan);letter-spacing:2px; }
+.bm-saas-nav { display:flex;gap:8px; }
+.bm-saas-navitem { height:6px;background:rgba(255,255,255,0.08);border-radius:1px; }
+.bm-saas-navitem:first-child { width:24px; }
+.bm-saas-navitem:nth-child(2) { width:28px; }
+.bm-saas-navitem:nth-child(3) { width:20px; }
+.bm-pricing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:8px; }
+.bm-price-card { background:var(--bg-2);border-radius:4px;padding:10px;border:1px solid var(--line); }
+.bm-price-card.hi { border-color:rgba(0,229,255,0.25); }
+.bm-pc-name { font-family:var(--font-mono);font-size:7px;color:var(--text-2);margin-bottom:5px;letter-spacing:1px; }
+.bm-pc-price { font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--c-cyan);margin-bottom:6px; }
+.bm-pc-feat { height:4px;background:rgba(255,255,255,0.06);border-radius:1px;margin-bottom:3px; }
+
+/* Card body */
+.wp-body { padding:32px 36px 28px; }
+.wp-type { font-family:var(--font-mono);font-size:10px;color:var(--c-cyan);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px; }
+.wp-title { font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:12px; }
+.wp-desc  { font-size:14px;line-height:1.8;color:var(--text-1);margin-bottom:20px; }
+.wp-stack { display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px; }
+.wp-tech  { font-family:var(--font-mono);font-size:10px;color:var(--text-2);border:1px solid var(--line);padding:5px 12px;letter-spacing:1px; }
+.wp-links { display:flex;gap:16px; }
+.wp-link  {
+  font-family:var(--font-mono);font-size:11px;color:var(--c-cyan);text-decoration:none;
+  letter-spacing:2px;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px;
+  transition:opacity 0.2s;
+}
+.wp-link:hover { opacity:0.7; }
+.wp-link.demo { color:var(--c-violet); }
+
+/* CAPABILITIES */
+#web-capabilities { background:var(--bg-1); }
+.cap-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px; }
+.cap-item {
+  padding:44px 40px;background:var(--bg-2);
+  border:1px solid transparent;position:relative;overflow:hidden;
+  transition:border-color 0.3s;
+}
+.cap-item:hover { border-color:var(--line-md); }
+.cap-item::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c-cyan),transparent);
+  transform:scaleX(0);transition:transform 0.4s var(--ease-out);
+}
+.cap-item:hover::before { transform:scaleX(1); }
+.cap-num { font-family:var(--font-head);font-size:44px;font-weight:800;color:rgba(0,229,255,0.05);margin-bottom:16px;line-height:1; }
+.cap-title { font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:10px; }
+.cap-desc  { font-size:13px;line-height:1.8;color:var(--text-1); }
+
+/* WHY BOTH */
+#why-both { background:var(--bg-0); }
+.why-row { display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center; }
+.why-text .s-eyebrow { margin-bottom:16px; }
+.why-p { font-size:16px;line-height:1.9;color:var(--text-1);margin-bottom:18px; }
+.why-highlights { display:flex;flex-direction:column;gap:16px;margin-top:32px; }
+.why-hl {
+  display:flex;align-items:flex-start;gap:16px;
+  padding:18px 24px;background:var(--bg-1);border:1px solid var(--line);
+  border-left:2px solid var(--c-cyan);
+  transition:background 0.2s;
+}
+.why-hl:hover { background:var(--bg-2); }
+.why-hl-icon { font-size:20px;flex-shrink:0;margin-top:2px; }
+.why-hl-text { }
+.why-hl-title { font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:4px; }
+.why-hl-desc  { font-size:13px;color:var(--text-1);line-height:1.7; }
+
+.why-visual {
+  background:var(--bg-1);border:1px solid var(--line);
+  padding:40px;
+  position:relative;overflow:hidden;
+}
+.wv-label { font-family:var(--font-mono);font-size:10px;color:var(--c-cyan);letter-spacing:3px;text-transform:uppercase;margin-bottom:24px; }
+.wv-bar-row { display:flex;align-items:center;gap:14px;margin-bottom:16px; }
+.wv-bar-name { font-family:var(--font-mono);font-size:11px;color:var(--text-1);width:120px;flex-shrink:0; }
+.wv-bar-track { flex:1;height:3px;background:rgba(255,255,255,0.06);position:relative; }
+.wv-bar-fill { height:100%;position:relative; transition:width 1.4s cubic-bezier(0.16,1,0.3,1); }
+.vf-cyan { background:var(--c-cyan); }
+.vf-violet { background:var(--c-violet); }
+.vf-rose   { background:var(--c-rose); }
+.vf-green  { background:var(--c-green); }
+.vf-amber  { background:var(--c-amber); }
+.wv-bar-pct { font-family:var(--font-mono);font-size:11px;color:var(--text-2);width:32px;text-align:right;flex-shrink:0; }
+
+@media(max-width:900px){
+  .ph-title { font-size:52px; }
+  #web-projects { padding:60px 24px; }
+  .wp-grid { grid-template-columns:1fr; }
+  .wp-card.wide { grid-column:span 1; }
+  .cap-grid { grid-template-columns:1fr; }
+  .why-row { grid-template-columns:1fr;gap:40px; }
+  #web-capabilities { padding: 60px 24px; }
+  #why-both { padding: 60px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="page-transition"></div>
+<div id="cur-dot"></div><div id="cur-ring"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">DN<span class="logo-dot"></span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="web.html">Web Dev</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="ph-grid"></div>
+  <div class="ph-glow-web"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="ph-eyebrow">Web Development</div>
+    <h1 class="ph-title">
+      <span class="ghost">WEB</span>
+      <span class="solid">PROJECTS</span>
+    </h1>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<section id="web-projects">
+  <div class="wp-grid">
+
+    <!-- Dashboard SaaS — Wide -->
+    <div class="wp-card wide reveal">
+      <div class="wp-thumb">
+        <div class="wp-thumb-inner" style="background:linear-gradient(135deg,#030912 0%,#080d20 100%);">
+          <div class="browser-mock">
+            <div class="bm-bar">
+              <div class="bm-dot r"></div><div class="bm-dot y"></div><div class="bm-dot g"></div>
+              <div class="bm-url">nexusos.app/dashboard</div>
+            </div>
+            <div class="bm-content bm-dashboard">
+              <div class="bm-dash-nav">
+                <div class="bm-nav-item" style="width:40px;background:rgba(0,229,255,0.2);"></div>
+                <div class="bm-nav-item" style="width:32px;"></div>
+                <div class="bm-nav-item" style="width:36px;"></div>
+                <div class="bm-nav-item" style="width:28px;"></div>
+              </div>
+              <div class="bm-dash-grid">
+                <div class="bm-metric"><div class="bm-metric-val">12.4K</div><div class="bm-metric-label">Daily Users</div></div>
+                <div class="bm-metric"><div class="bm-metric-val" style="color:var(--c-green)">98.2%</div><div class="bm-metric-label">Uptime</div></div>
+                <div class="bm-metric"><div class="bm-metric-val" style="color:var(--c-violet)">$48K</div><div class="bm-metric-label">Revenue</div></div>
+                <div class="bm-metric"><div class="bm-metric-val" style="color:var(--c-amber)">342</div><div class="bm-metric-label">Open Tickets</div></div>
+              </div>
+              <div class="bm-chart-row">
+                <div class="bm-chart-block">
+                  <div class="bm-chart-title">WEEKLY TRAFFIC</div>
+                  <div class="bm-bars">
+                    <div class="bm-bar-item" style="height:45%"></div><div class="bm-bar-item md" style="height:60%"></div>
+                    <div class="bm-bar-item" style="height:35%"></div><div class="bm-bar-item hi" style="height:80%"></div>
+                    <div class="bm-bar-item md" style="height:55%"></div><div class="bm-bar-item" style="height:40%"></div>
+                    <div class="bm-bar-item hi" style="height:90%"></div>
+                  </div>
+                </div>
+                <div class="bm-chart-block">
+                  <div class="bm-chart-title">TOP PAGES</div>
+                  <div class="bm-list">
+                    <div class="bm-list-item"><span class="bm-li-label">/dashboard</span><span class="bm-li-val">4.2K</span></div>
+                    <div class="bm-list-item"><span class="bm-li-label">/analytics</span><span class="bm-li-val">2.1K</span></div>
+                    <div class="bm-list-item"><span class="bm-li-label">/settings</span><span class="bm-li-val">890</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-body">
+        <div class="wp-type">SaaS · Full-Stack</div>
+        <div class="wp-title">NexusOS — Analytics Dashboard</div>
+        <p class="wp-desc">Full-stack SaaS analytics platform. Real-time data visualisation, user management, billing integration, and role-based access control. Built from zero to production in 6 weeks.</p>
+        <div class="wp-stack">
+          <span class="wp-tech">Next.js</span><span class="wp-tech">TypeScript</span><span class="wp-tech">PostgreSQL</span><span class="wp-tech">Prisma</span><span class="wp-tech">Stripe</span><span class="wp-tech">Vercel</span>
+        </div>
+        <div class="wp-links"><a href="#" class="wp-link">Live Demo →</a><a href="#" class="wp-link demo">GitHub →</a></div>
+      </div>
+    </div>
+
+    <!-- Game Landing Page -->
+    <div class="wp-card reveal">
+      <div class="wp-thumb">
+        <div class="wp-thumb-inner" style="background:linear-gradient(135deg,#0a0305 0%,#08030d 100%);">
+          <div class="browser-mock">
+            <div class="bm-bar">
+              <div class="bm-dot r"></div><div class="bm-dot y"></div><div class="bm-dot g"></div>
+              <div class="bm-url">zerobreach.gg</div>
+            </div>
+            <div class="bm-content bm-gamelp">
+              <div class="bm-glp-hero">
+                <div class="bm-glp-bg"></div>
+                <div class="bm-glp-title">ZERO BREACH</div>
+              </div>
+              <div class="bm-glp-content">
+                <div class="bm-glp-row">
+                  <div class="bm-glp-feat"><div class="bm-glp-fi"></div><div class="bm-glp-ft"></div></div>
+                  <div class="bm-glp-feat"><div class="bm-glp-fi" style="background:rgba(0,229,255,0.3);"></div><div class="bm-glp-ft"></div></div>
+                  <div class="bm-glp-feat"><div class="bm-glp-fi" style="background:rgba(168,85,247,0.3);"></div><div class="bm-glp-ft"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-body">
+        <div class="wp-type">Game Landing Page</div>
+        <div class="wp-title">Zero Breach — Official Site</div>
+        <p class="wp-desc">High-impact game landing page with animated hero, Steam integration, trailer embed, and press kit. Optimised for conversion and wishlist captures.</p>
+        <div class="wp-stack"><span class="wp-tech">Next.js</span><span class="wp-tech">Framer Motion</span><span class="wp-tech">Steam API</span></div>
+        <div class="wp-links"><a href="#" class="wp-link">Visit Site →</a></div>
+      </div>
+    </div>
+
+    <!-- E-commerce -->
+    <div class="wp-card reveal reveal-d1">
+      <div class="wp-thumb">
+        <div class="wp-thumb-inner" style="background:linear-gradient(135deg,#030818 0%,#080520 100%);">
+          <div class="browser-mock">
+            <div class="bm-bar">
+              <div class="bm-dot r"></div><div class="bm-dot y"></div><div class="bm-dot g"></div>
+              <div class="bm-url">voidmerch.store</div>
+            </div>
+            <div class="bm-content bm-ecom">
+              <div class="bm-hero-strip">
+                <div class="bm-hero-text"><div class="bm-hs-t"></div><div class="bm-hs-s"></div></div>
+                <div class="bm-hs-btn"></div>
+              </div>
+              <div class="bm-prod-grid">
+                <div class="bm-prod"><div class="bm-prod-img" style="background:rgba(168,85,247,0.2);"></div><div class="bm-prod-info"><div class="bm-prod-name"></div><div class="bm-prod-price"></div></div></div>
+                <div class="bm-prod"><div class="bm-prod-img" style="background:rgba(0,229,255,0.15);"></div><div class="bm-prod-info"><div class="bm-prod-name"></div><div class="bm-prod-price"></div></div></div>
+                <div class="bm-prod"><div class="bm-prod-img" style="background:rgba(244,63,94,0.15);"></div><div class="bm-prod-info"><div class="bm-prod-name"></div><div class="bm-prod-price"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-body">
+        <div class="wp-type">E-commerce · Shopify</div>
+        <div class="wp-title">VoidMerch — Game Merch Store</div>
+        <p class="wp-desc">Custom Shopify storefront for an indie game studio. Headless commerce with a fully custom front-end, product configurator, and Discord-linked rewards.</p>
+        <div class="wp-stack"><span class="wp-tech">Next.js</span><span class="wp-tech">Shopify API</span><span class="wp-tech">TypeScript</span></div>
+        <div class="wp-links"><a href="#" class="wp-link">Visit Store →</a></div>
+      </div>
+    </div>
+
+    <!-- SaaS Pricing -->
+    <div class="wp-card reveal">
+      <div class="wp-thumb">
+        <div class="wp-thumb-inner" style="background:linear-gradient(135deg,#030912 0%,#060d1a 100%);">
+          <div class="browser-mock">
+            <div class="bm-bar">
+              <div class="bm-dot r"></div><div class="bm-dot y"></div><div class="bm-dot g"></div>
+              <div class="bm-url">gamehost.pro/pricing</div>
+            </div>
+            <div class="bm-content bm-saas">
+              <div class="bm-saas-header">
+                <div class="bm-saas-logo">GAMEHOST</div>
+                <div class="bm-saas-nav"><div class="bm-saas-navitem"></div><div class="bm-saas-navitem"></div><div class="bm-saas-navitem"></div></div>
+              </div>
+              <div class="bm-pricing-grid">
+                <div class="bm-price-card"><div class="bm-pc-name">STARTER</div><div class="bm-pc-price">$9</div><div class="bm-pc-feat"></div><div class="bm-pc-feat"></div><div class="bm-pc-feat"></div></div>
+                <div class="bm-price-card hi"><div class="bm-pc-name">PRO</div><div class="bm-pc-price">$29</div><div class="bm-pc-feat" style="background:rgba(0,229,255,0.15);"></div><div class="bm-pc-feat" style="background:rgba(0,229,255,0.1);"></div><div class="bm-pc-feat" style="background:rgba(0,229,255,0.1);"></div></div>
+                <div class="bm-price-card"><div class="bm-pc-name">TEAM</div><div class="bm-pc-price">$79</div><div class="bm-pc-feat"></div><div class="bm-pc-feat"></div><div class="bm-pc-feat"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wp-body">
+        <div class="wp-type">SaaS · Marketing Site</div>
+        <div class="wp-title">GameHost Pro — Product Site</div>
+        <p class="wp-desc">Marketing site and pricing page for a game server hosting SaaS. High-performance static site with animated pricing tables and waitlist system.</p>
+        <div class="wp-stack"><span class="wp-tech">Next.js</span><span class="wp-tech">Tailwind</span><span class="wp-tech">Node.js</span></div>
+        <div class="wp-links"><a href="#" class="wp-link">Visit Site →</a><a href="#" class="wp-link demo">GitHub →</a></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section id="web-capabilities" class="s-wrap">
+  <div class="s-eyebrow reveal">What I Build</div>
+  <h2 class="s-title reveal">Web <span class="hi">Capabilities</span></h2>
+  <div class="cap-grid">
+    <div class="cap-item reveal"><div class="cap-num">01</div><div class="cap-title">Full-Stack Apps</div><p class="cap-desc">End-to-end web applications. React / Next.js front-end, Node.js or serverless backend, PostgreSQL or MongoDB, deployed on AWS or Vercel.</p></div>
+    <div class="cap-item reveal reveal-d1"><div class="cap-num">02</div><div class="cap-title">Game Landing Pages</div><p class="cap-desc">High-converting game landing pages with Steam integration, trailer embeds, press kits, and wishlist capture. Designed to hype players up.</p></div>
+    <div class="cap-item reveal reveal-d2"><div class="cap-num">03</div><div class="cap-title">SaaS Products</div><p class="cap-desc">SaaS dashboards, billing flows, user management, onboarding, and analytics. Stripe, auth, RBAC — the full stack from zero to launch.</p></div>
+    <div class="cap-item reveal reveal-d3"><div class="cap-num">04</div><div class="cap-title">APIs & Backends</div><p class="cap-desc">REST and GraphQL APIs, real-time systems with WebSockets, database design, and backend infrastructure. Fast, type-safe, documented.</p></div>
+    <div class="cap-item reveal reveal-d4"><div class="cap-num">05</div><div class="cap-title">WebGL Experiences</div><p class="cap-desc">Interactive 3D web experiences using Three.js and WebGL. Particle systems, shader effects, and game-engine-quality graphics in the browser.</p></div>
+    <div class="cap-item reveal reveal-d4"><div class="cap-num">06</div><div class="cap-title">Performance & SEO</div><p class="cap-desc">Core Web Vitals, Lighthouse 100, image optimisation, edge caching, and structured data. Fast sites rank better and convert better.</p></div>
+  </div>
+</section>
+
+<!-- WHY BOTH -->
+<section id="why-both" class="s-wrap">
+  <div class="why-row">
+    <div class="why-text">
+      <div class="s-eyebrow reveal">The Overlap</div>
+      <h2 class="s-title reveal">Why Game Dev Makes Me<br><span class="hi">Better at Web</span></h2>
+      <p class="why-p reveal">Game development is the hardest form of software engineering. Real-time physics, AI, rendering pipelines, network sync — the constraints are brutal. That training makes web work feel precise and deliberate.</p>
+      <div class="why-highlights">
+        <div class="why-hl reveal"><span class="why-hl-icon">🎯</span><div class="why-hl-text"><div class="why-hl-title">Performance-First Mindset</div><p class="why-hl-desc">When your baseline is 60fps game loops, you have zero patience for slow UI. Every millisecond matters.</p></div></div>
+        <div class="why-hl reveal reveal-d1"><span class="why-hl-icon">🧩</span><div class="why-hl-text"><div class="why-hl-title">Systems Architecture</div><p class="why-hl-desc">Game systems design transfers directly to scalable web architecture — component patterns, state management, event systems.</p></div></div>
+        <div class="why-hl reveal reveal-d2"><span class="why-hl-icon">🎨</span><div class="why-hl-text"><div class="why-hl-title">UI/UX That Feels Alive</div><p class="why-hl-desc">Game UI has to compete for attention. Web UI built with that instinct just feels better — more considered, more alive.</p></div></div>
+      </div>
+    </div>
+    <div class="why-visual reveal reveal-d2">
+      <div class="wv-label">Skill Distribution</div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">Frontend</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-cyan skill-fill" data-w="94%"></div></div>
+        <span class="wv-bar-pct">94%</span>
+      </div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">Backend / API</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-violet skill-fill" data-w="88%"></div></div>
+        <span class="wv-bar-pct">88%</span>
+      </div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">Database Design</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-cyan skill-fill" data-w="84%"></div></div>
+        <span class="wv-bar-pct">84%</span>
+      </div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">WebGL / 3D</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-rose skill-fill" data-w="76%"></div></div>
+        <span class="wv-bar-pct">76%</span>
+      </div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">DevOps / Cloud</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-green skill-fill" data-w="72%"></div></div>
+        <span class="wv-bar-pct">72%</span>
+      </div>
+      <div class="wv-bar-row">
+        <span class="wv-bar-name">UI/UX Design</span>
+        <div class="wv-bar-track"><div class="wv-bar-fill vf-amber skill-fill" data-w="80%"></div></div>
+        <span class="wv-bar-pct">80%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-copy">© 2025 DEV_NAME · All rights reserved</div>
+  <nav class="f-nav"><a href="index.html">Home</a><a href="about.html">About</a><a href="games.html">Games</a><a href="contact.html">Contact</a></nav>
+  <div class="f-status"><div class="f-dot"></div>Open to work</div>
+</footer>
+
+<script src="shared.js"></script>
+</body>
+</html>

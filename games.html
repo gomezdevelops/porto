@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Games — DEV_NAME</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+
+.page-header {
+  min-height: 50vh; display:flex; align-items:flex-end;
+  padding: 0 64px 72px; position:relative; overflow:hidden;
+  border-bottom: 1px solid var(--line);
+}
+.ph-grid { position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 40%,black 70%,transparent 100%);
+}
+.ph-glow-game {
+  position:absolute; bottom:-60px; right:10%;
+  width:600px; height:500px;
+  background:radial-gradient(circle, rgba(168,85,247,0.08) 0%, transparent 70%);
+  pointer-events:none;
+}
+.ph-title { font-family:var(--font-head); font-size:clamp(52px,8vw,96px); font-weight:800; line-height:0.95; letter-spacing:-3px; }
+.ph-title .ghost { color:transparent; -webkit-text-stroke:1px rgba(168,85,247,0.25); display:block; }
+.ph-title .solid { color:var(--text-0); display:block; }
+.ph-eyebrow { font-family:var(--font-mono); font-size:11px; color:var(--c-violet); letter-spacing:4px; text-transform:uppercase; margin-bottom:20px; display:flex; align-items:center; gap:14px; }
+.ph-eyebrow::before { content:''; width:28px; height:1px; background:var(--c-violet); }
+
+/* FILTER BAR */
+#filter-bar {
+  padding: 0 64px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto; scrollbar-width:none;
+}
+#filter-bar::-webkit-scrollbar { display:none; }
+.filter-btn {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-2);
+  background: transparent; border: none;
+  padding: 22px 28px;
+  cursor: none;
+  white-space: nowrap;
+  position: relative;
+  transition: color 0.2s;
+}
+.filter-btn::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:2px; background:var(--c-cyan);
+  transform:scaleX(0); transition:transform 0.25s var(--ease-out);
+}
+.filter-btn.active, .filter-btn:hover { color:var(--c-cyan); }
+.filter-btn.active::after { transform:scaleX(1); }
+
+/* GAMES GRID */
+#games-grid-section { background:var(--bg-0); padding: 80px 64px; }
+.games-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+}
+.gc {
+  position:relative; overflow:hidden;
+  background:var(--bg-2); cursor:none;
+}
+/* featured card */
+.gc.featured { grid-column: span 8; aspect-ratio:16/9; }
+.gc.half     { grid-column: span 4; aspect-ratio:4/5; }
+.gc.third    { grid-column: span 4; aspect-ratio:1/1; }
+
+.gc-bg { position:absolute; inset:0; transition:transform 0.6s var(--ease-out); }
+.gc:hover .gc-bg { transform:scale(1.05); }
+
+.gc-bg-fps {
+  background:
+    radial-gradient(circle at 25% 60%, rgba(244,63,94,0.35) 0%, transparent 55%),
+    radial-gradient(circle at 80% 20%, rgba(251,191,36,0.2) 0%, transparent 45%),
+    linear-gradient(135deg,#0a0305 0%,#1a0508 100%);
+}
+.gc-bg-rpg {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(168,85,247,0.4) 0%, transparent 60%),
+    radial-gradient(circle at 85% 75%, rgba(0,229,255,0.12) 0%, transparent 50%),
+    linear-gradient(135deg,#050318 0%,#0c0824 100%);
+}
+.gc-bg-indie {
+  background:
+    radial-gradient(circle at 30% 70%, rgba(0,229,255,0.22) 0%, transparent 55%),
+    radial-gradient(circle at 75% 25%, rgba(16,185,129,0.15) 0%, transparent 45%),
+    linear-gradient(135deg,#030a0a 0%,#050f0d 100%);
+}
+.gc-bg-action {
+  background:
+    radial-gradient(circle at 65% 40%, rgba(244,63,94,0.28) 0%, transparent 55%),
+    radial-gradient(circle at 20% 70%, rgba(0,229,255,0.15) 0%, transparent 50%),
+    linear-gradient(135deg,#080305 0%,#100508 100%);
+}
+.gc-bg-tactical {
+  background:
+    radial-gradient(circle at 40% 50%, rgba(251,191,36,0.18) 0%, transparent 60%),
+    radial-gradient(circle at 85% 20%, rgba(244,63,94,0.12) 0%, transparent 45%),
+    linear-gradient(135deg,#080606 0%,#120e04 100%);
+}
+.gc-bg-survival {
+  background:
+    radial-gradient(circle at 60% 60%, rgba(16,185,129,0.2) 0%, transparent 55%),
+    radial-gradient(circle at 20% 20%, rgba(0,229,255,0.1) 0%, transparent 45%),
+    linear-gradient(135deg,#030a06 0%,#050d08 100%);
+}
+
+.gc-deco { position:absolute; inset:0; pointer-events:none; }
+.gc-badge {
+  position:absolute; top:20px; left:20px; z-index:3;
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--c-amber); background:rgba(251,191,36,0.1);
+  border:1px solid rgba(251,191,36,0.3);
+  padding:5px 12px; letter-spacing:2px; text-transform:uppercase;
+}
+.gc-link {
+  position:absolute; top:20px; right:20px; z-index:3;
+  width:38px; height:38px;
+  background:rgba(2,4,7,0.85); border:1px solid var(--line-md);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--c-cyan); text-decoration:none; font-size:15px;
+  opacity:0; transform:translateY(-6px);
+  transition:opacity 0.3s, transform 0.3s, background 0.2s;
+}
+.gc:hover .gc-link { opacity:1; transform:translateY(0); }
+.gc-link:hover { background:rgba(0,229,255,0.12); }
+
+.gc-info {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:60px 28px 24px;
+  background:linear-gradient(to top, rgba(2,4,7,0.97) 0%, transparent 100%);
+  transform:translateY(12px); opacity:0.75;
+  transition:transform 0.35s var(--ease-out), opacity 0.35s;
+}
+.gc:hover .gc-info { transform:translateY(0); opacity:1; }
+.gc-genre { font-family:var(--font-mono); font-size:10px; color:var(--c-cyan); letter-spacing:3px; text-transform:uppercase; margin-bottom:7px; }
+.gc-title { font-family:var(--font-head); font-size:clamp(16px,2.5vw,24px); font-weight:700; margin-bottom:9px; line-height:1.2; }
+.gc-desc  { font-size:13px; line-height:1.7; color:rgba(240,246,255,0.6); margin-bottom:13px; display:none; }
+.gc.featured .gc-desc { display:block; max-width:520px; }
+.gc-tags  { display:flex; gap:7px; flex-wrap:wrap; }
+.gc-tag   { font-family:var(--font-mono); font-size:10px; color:var(--c-violet); background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.2); padding:4px 9px; }
+
+/* PROCESS */
+#process { background:var(--bg-1); }
+.process-steps {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+}
+.ps {
+  padding:48px 40px;
+  border-right:1px solid var(--line);
+  position:relative;
+}
+.ps:last-child { border-right:none; }
+.ps-num {
+  font-family:var(--font-head); font-size:56px; font-weight:800;
+  color:rgba(0,229,255,0.06); line-height:1; margin-bottom:16px;
+}
+.ps-title { font-family:var(--font-head); font-size:16px; font-weight:700; margin-bottom:12px; }
+.ps-desc  { font-size:13px; line-height:1.8; color:var(--text-1); }
+.ps::after {
+  content:'→'; position:absolute; right:-14px; top:50%;
+  transform:translateY(-50%);
+  font-size:16px; color:var(--c-cyan); z-index:1;
+}
+.ps:last-child::after { display:none; }
+
+@media(max-width:1100px){ .gc.featured { grid-column:span 12; aspect-ratio:16/9; } .gc.half{grid-column:span 6;} .gc.third{grid-column:span 6;} }
+@media(max-width:768px){
+  #filter-bar { padding:0 24px; }
+  #games-grid-section { padding:60px 24px; }
+  .gc.featured,.gc.half,.gc.third { grid-column:span 12; aspect-ratio:4/5; }
+  .gc.featured .gc-desc { font-size:12px; }
+  .process-steps { grid-template-columns:1fr 1fr; }
+  .ps { border-bottom:1px solid var(--line); }
+  .ps::after { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="page-transition"></div>
+<div id="cur-dot"></div><div id="cur-ring"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">DN<span class="logo-dot"></span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="web.html">Web Dev</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="ph-grid"></div>
+  <div class="ph-glow-game"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="ph-eyebrow">Game Portfolio</div>
+    <h1 class="ph-title">
+      <span class="ghost">GAME</span>
+      <span class="solid">PORTFOLIO</span>
+    </h1>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div id="filter-bar">
+  <button class="filter-btn active" data-filter="all">All Games</button>
+  <button class="filter-btn" data-filter="fps">FPS</button>
+  <button class="filter-btn" data-filter="rpg">RPG</button>
+  <button class="filter-btn" data-filter="action">Action</button>
+  <button class="filter-btn" data-filter="indie">Indie</button>
+  <button class="filter-btn" data-filter="tactical">Tactical</button>
+</div>
+
+<!-- GAMES GRID -->
+<section id="games-grid-section">
+  <div class="games-mosaic" id="games-mosaic">
+
+    <!-- Featured FPS -->
+    <div class="gc featured reveal" data-cat="fps action">
+      <div class="gc-bg gc-bg-fps">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+            <circle cx="640" cy="90" r="220" stroke="rgba(244,63,94,0.1)" stroke-width="1" fill="none"/>
+            <circle cx="640" cy="90" r="150" stroke="rgba(244,63,94,0.07)" stroke-width="1" fill="none" stroke-dasharray="8 5"/>
+            <polygon points="80,20 260,430 -100,430" fill="rgba(244,63,94,0.04)" stroke="rgba(244,63,94,0.08)" stroke-width="1"/>
+            <line x1="0" y1="225" x2="800" y2="225" stroke="rgba(244,63,94,0.04)" stroke-width="1"/>
+            <!-- Crosshair -->
+            <line x1="640" y1="60" x2="640" y2="80" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+            <line x1="640" y1="100" x2="640" y2="120" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+            <line x1="610" y1="90" x2="630" y2="90" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+            <line x1="650" y1="90" x2="670" y2="90" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+            <circle cx="640" cy="90" r="12" stroke="rgba(0,229,255,0.25)" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+      </div>
+      <div class="gc-badge">★ Featured</div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">FPS · Action · Multiplayer</div>
+        <div class="gc-title">ZERO BREACH</div>
+        <p class="gc-desc">Hyper-kinetic arena FPS with procedurally generated maps, a brutal risk-reward scoring system, and 6v6 online multiplayer. Built in Unity with custom networking.</p>
+        <div class="gc-tags"><span class="gc-tag">Unity</span><span class="gc-tag">C#</span><span class="gc-tag">Multiplayer</span><span class="gc-tag">Steam</span><span class="gc-tag">Proc-Gen</span></div>
+      </div>
+    </div>
+
+    <!-- RPG -->
+    <div class="gc half reveal reveal-d1" data-cat="rpg">
+      <div class="gc-bg gc-bg-rpg">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 375" preserveAspectRatio="xMidYMid slice">
+            <polygon points="150,20 280,380 20,380" stroke="rgba(168,85,247,0.18)" stroke-width="1" fill="rgba(168,85,247,0.03)"/>
+            <polygon points="150,70 230,360 70,360" stroke="rgba(168,85,247,0.12)" stroke-width="1" fill="none"/>
+            <circle cx="150" cy="190" r="70" stroke="rgba(0,229,255,0.08)" stroke-width="1" fill="none" stroke-dasharray="5 3"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">RPG · Open World</div>
+        <div class="gc-title">ASHVEIL CHRONICLES</div>
+        <div class="gc-tags"><span class="gc-tag">UE5</span><span class="gc-tag">C++</span><span class="gc-tag">Open World</span></div>
+      </div>
+    </div>
+
+    <!-- Indie Puzzle -->
+    <div class="gc third reveal" data-cat="indie">
+      <div class="gc-bg gc-bg-indie">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+            <rect x="40" y="40" width="220" height="220" stroke="rgba(0,229,255,0.1)" stroke-width="1" fill="none"/>
+            <rect x="80" y="80" width="140" height="140" stroke="rgba(16,185,129,0.08)" stroke-width="1" fill="none"/>
+            <line x1="40" y1="40" x2="260" y2="260" stroke="rgba(0,229,255,0.05)" stroke-width="1"/>
+            <line x1="260" y1="40" x2="40" y2="260" stroke="rgba(0,229,255,0.05)" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">Indie · Puzzle</div>
+        <div class="gc-title">LIMINAL DRIFT</div>
+        <div class="gc-tags"><span class="gc-tag">Unity</span><span class="gc-tag">Atmospheric</span></div>
+      </div>
+    </div>
+
+    <!-- Action Roguelike -->
+    <div class="gc third reveal reveal-d1" data-cat="action indie">
+      <div class="gc-bg gc-bg-action">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+            <polygon points="150,20 280,270 20,270" stroke="rgba(244,63,94,0.14)" stroke-width="1" fill="rgba(244,63,94,0.03)"/>
+            <circle cx="150" cy="160" r="60" stroke="rgba(0,229,255,0.07)" stroke-width="1" fill="none" stroke-dasharray="4 3"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">Action · Roguelike</div>
+        <div class="gc-title">NEON PURGATORY</div>
+        <div class="gc-tags"><span class="gc-tag">Unity</span><span class="gc-tag">Roguelike</span></div>
+      </div>
+    </div>
+
+    <!-- Tactical FPS -->
+    <div class="gc third reveal reveal-d2" data-cat="fps tactical">
+      <div class="gc-bg gc-bg-tactical">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+            <rect x="30" y="30" width="240" height="240" rx="10" stroke="rgba(251,191,36,0.1)" stroke-width="1" fill="none"/>
+            <circle cx="150" cy="150" r="100" stroke="rgba(251,191,36,0.06)" stroke-width="1" fill="none" stroke-dasharray="6 4"/>
+            <circle cx="150" cy="150" r="4" fill="rgba(251,191,36,0.3)"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">FPS · Tactical</div>
+        <div class="gc-title">SPEARHEAD</div>
+        <div class="gc-tags"><span class="gc-tag">UE5</span><span class="gc-tag">Tactical</span></div>
+      </div>
+    </div>
+
+    <!-- Survival -->
+    <div class="gc third reveal reveal-d3" data-cat="indie">
+      <div class="gc-bg gc-bg-survival">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+            <polygon points="150,30 270,270 30,270" stroke="rgba(16,185,129,0.14)" stroke-width="1" fill="rgba(16,185,129,0.03)"/>
+            <circle cx="150" cy="150" r="50" stroke="rgba(0,229,255,0.08)" stroke-width="1" fill="none"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">Survival · Indie</div>
+        <div class="gc-title">ECHO STATION</div>
+        <div class="gc-tags"><span class="gc-tag">Unity</span><span class="gc-tag">Survival</span></div>
+      </div>
+    </div>
+
+    <!-- RPG 2 -->
+    <div class="gc half reveal reveal-d2" data-cat="rpg">
+      <div class="gc-bg" style="background:radial-gradient(circle at 50% 30%,rgba(244,63,94,0.3) 0%,transparent 60%),linear-gradient(135deg,#0f0308 0%,#1a0510 100%);">
+        <div class="gc-deco">
+          <svg width="100%" height="100%" viewBox="0 0 300 375" preserveAspectRatio="xMidYMid slice">
+            <circle cx="150" cy="120" r="100" stroke="rgba(244,63,94,0.12)" stroke-width="1" fill="none"/>
+            <circle cx="150" cy="120" r="60" stroke="rgba(168,85,247,0.1)" stroke-width="1" fill="none" stroke-dasharray="5 3"/>
+            <line x1="0" y1="190" x2="300" y2="190" stroke="rgba(244,63,94,0.05)" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+      <a href="#" class="gc-link">↗</a>
+      <div class="gc-info">
+        <div class="gc-genre">RPG · Horror</div>
+        <div class="gc-title">BLOODWARD KEEP</div>
+        <div class="gc-tags"><span class="gc-tag">Unity</span><span class="gc-tag">Horror RPG</span><span class="gc-tag">Itch.io</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="s-wrap">
+  <div class="s-eyebrow reveal">How I Build</div>
+  <h2 class="s-title reveal">Dev <span class="hi">Process</span></h2>
+  <div class="process-steps">
+    <div class="ps reveal">
+      <div class="ps-num">01</div>
+      <div class="ps-title">Concept & Design</div>
+      <p class="ps-desc">Core loop first. Every mechanic is written out before a single line of code. What's the player promise? What makes this worth existing?</p>
+    </div>
+    <div class="ps reveal reveal-d1">
+      <div class="ps-num">02</div>
+      <div class="ps-title">Prototype Fast</div>
+      <p class="ps-desc">Ugly but playable in week 1. Grey-box levels, placeholder art, real mechanics. If it's not fun in prototype, no amount of polish saves it.</p>
+    </div>
+    <div class="ps reveal reveal-d2">
+      <div class="ps-num">03</div>
+      <div class="ps-title">Build & Iterate</div>
+      <p class="ps-desc">Weekly playtests. Constant pruning. Scope is the enemy — every feature is justified or cut. Polishing starts only after systems are locked.</p>
+    </div>
+    <div class="ps reveal reveal-d3">
+      <div class="ps-num">04</div>
+      <div class="ps-title">Ship & Support</div>
+      <p class="ps-desc">Steam page, trailer, launch strategy. Post-launch patches based on player data, not vibes. Games are live products, not finished objects.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-copy">© 2025 DEV_NAME · All rights reserved</div>
+  <nav class="f-nav"><a href="index.html">Home</a><a href="about.html">About</a><a href="web.html">Web</a><a href="contact.html">Contact</a></nav>
+  <div class="f-status"><div class="f-dot"></div>Open to work</div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+// Filter
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.gc').forEach(card=>{
+      const cats = (card.dataset.cat||'').split(' ');
+      const show = f==='all' || cats.includes(f);
+      card.style.opacity = show?'1':'0.2';
+      card.style.pointerEvents = show?'auto':'none';
+      card.style.transition = 'opacity 0.3s';
+    });
+  });
+});
+</script>
+</body>
+</html>

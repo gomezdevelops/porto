@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — DEV_NAME</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+
+/* PAGE HEADER */
+.page-header {
+  min-height:50vh; display:flex; align-items:flex-end;
+  padding:0 64px 72px; position:relative; overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+.ph-grid { position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 40%,black 70%,transparent 100%);
+}
+.ph-glow-con {
+  position:absolute;center:0;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:800px;height:600px;
+  background:radial-gradient(circle,rgba(0,229,255,0.05) 0%,transparent 70%);
+  pointer-events:none;
+}
+.ph-eyebrow { font-family:var(--font-mono);font-size:11px;color:var(--c-cyan);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:14px; }
+.ph-eyebrow::before { content:'';width:28px;height:1px;background:var(--c-cyan); }
+.ph-title { font-family:var(--font-head);font-size:clamp(52px,8vw,96px);font-weight:800;line-height:0.95;letter-spacing:-3px; }
+.ph-title .ghost { color:transparent;-webkit-text-stroke:1px rgba(0,229,255,0.2);display:block; }
+.ph-title .solid { color:var(--text-0);display:block; }
+
+/* MAIN CONTACT SECTION */
+#contact-main {
+  background:var(--bg-0);
+  padding:100px 64px;
+  position:relative;
+  overflow:hidden;
+}
+.contact-grid { display:grid; grid-template-columns:5fr 4fr; gap:100px; align-items:start; }
+
+/* FORM */
+.contact-form-wrap {}
+.cf-intro {
+  font-size:17px; line-height:1.85; color:var(--text-1);
+  margin-bottom:52px; max-width:500px;
+}
+.cf-intro .hi { color:var(--c-cyan); font-weight:500; }
+
+.contact-form { display:flex; flex-direction:column; gap:0; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.form-field { position:relative; }
+.form-field input,
+.form-field textarea,
+.form-field select {
+  width:100%;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-top:none;
+  color:var(--text-0);
+  font-family:var(--font-body);
+  font-size:15px;
+  padding:22px 24px 10px;
+  outline:none;
+  transition:border-color 0.25s, background 0.25s;
+  appearance:none;
+  resize:none;
+  cursor:none;
+}
+.form-row .form-field:first-child input { border-right:none; }
+.form-field:first-child input,
+.form-field:first-child textarea {
+  border-top:1px solid var(--line);
+}
+.form-row:first-child .form-field input { border-top:1px solid var(--line); }
+.form-field textarea { min-height:160px; }
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+  border-color:rgba(0,229,255,0.4);
+  background:var(--bg-2);
+}
+.form-field label {
+  position:absolute; top:12px; left:24px;
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--text-2); letter-spacing:2px; text-transform:uppercase;
+  pointer-events:none;
+  transition:color 0.2s;
+}
+.form-field input:focus + label,
+.form-field textarea:focus + label { color:var(--c-cyan); }
+
+/* Type selector */
+.type-selector { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-bottom:0; }
+.type-opt { position:relative; }
+.type-opt input[type=radio] { position:absolute;opacity:0;width:0;height:0; }
+.type-opt label {
+  position:relative; /* override floating label */
+  display:block;
+  font-family:var(--font-mono); font-size:11px;
+  color:var(--text-2); letter-spacing:2px; text-transform:uppercase;
+  text-align:center;
+  padding:18px 8px;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-left:none;
+  cursor:none;
+  transition:all 0.2s;
+  top:auto; left:auto;
+}
+.type-opt:first-child label { border-left:1px solid var(--line); }
+.type-opt input:checked + label {
+  color:var(--c-cyan);
+  background:rgba(0,229,255,0.06);
+  border-color:rgba(0,229,255,0.3);
+}
+
+/* Submit */
+.cf-submit-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:24px;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-top:none;
+}
+.cf-note {
+  font-family:var(--font-mono); font-size:10px;
+  color:var(--text-2); letter-spacing:1px;
+}
+.cf-submit {
+  font-family:var(--font-head);
+  font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase;
+  color:var(--bg-0);
+  background:var(--c-cyan);
+  border:none; outline:none;
+  padding:14px 32px;
+  cursor:none;
+  position:relative; overflow:hidden;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.cf-submit::before {
+  content:''; position:absolute; inset:0;
+  background:rgba(255,255,255,0.15);
+  transform:translateX(-110%) skewX(-15deg);
+  transition:transform 0.4s var(--ease-out);
+}
+.cf-submit:hover::before { transform:translateX(110%) skewX(-15deg); }
+.cf-submit:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,229,255,0.25); }
+
+/* Form success */
+.form-success {
+  display:none;
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:80px 40px; text-align:center; gap:16px;
+  background:var(--bg-1); border:1px solid rgba(16,185,129,0.2);
+}
+.form-success.show { display:flex; }
+.fs-icon { font-size:48px; }
+.fs-title { font-family:var(--font-head); font-size:24px; font-weight:700; color:var(--c-green); }
+.fs-sub   { font-size:14px; color:var(--text-1); }
+
+/* CONTACT ASIDE */
+.contact-aside {}
+
+.ca-availability {
+  background:var(--bg-1);
+  border:1px solid rgba(16,185,129,0.2);
+  padding:28px 32px;
+  margin-bottom:2px;
+  display:flex; align-items:center; gap:16px;
+}
+.ca-av-dot { width:10px;height:10px;border-radius:50%;background:var(--c-green);flex-shrink:0;animation:dot-blink 2.2s ease infinite; }
+.ca-av-text {}
+.ca-av-status { font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--c-green);margin-bottom:4px; }
+.ca-av-note   { font-family:var(--font-mono);font-size:11px;color:var(--text-2);letter-spacing:1px; }
+
+/* Social Links */
+.social-links { display:flex; flex-direction:column; gap:0; margin-bottom:2px; }
+.social-link {
+  display:flex; align-items:center; gap:18px;
+  padding:22px 28px;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-top:none;
+  text-decoration:none;
+  color:var(--text-1);
+  transition:background 0.2s, color 0.2s, border-color 0.2s;
+  position:relative; overflow:hidden;
+}
+.social-link:first-child { border-top:1px solid var(--line); }
+.social-link::after {
+  content:'';position:absolute;top:0;left:0;bottom:0;
+  width:2px;background:var(--sl-color,var(--c-cyan));
+  transform:scaleY(0);transition:transform 0.3s var(--ease-out);
+}
+.social-link:hover { background:var(--bg-2); border-color:var(--line-md); color:var(--text-0); }
+.social-link:hover::after { transform:scaleY(1); }
+.social-link:hover .sl-icon { color:var(--sl-color,var(--c-cyan)); }
+
+.sl-icon {
+  width:40px; height:40px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--line);
+  color:var(--text-2);
+  transition:color 0.2s;
+}
+.sl-icon svg { width:18px;height:18px;fill:currentColor; }
+.sl-body { flex:1; }
+.sl-name { font-family:var(--font-head);font-size:14px;font-weight:600;margin-bottom:3px; }
+.sl-handle { font-family:var(--font-mono);font-size:11px;color:var(--text-2);letter-spacing:1px; }
+.sl-arrow { font-size:16px;color:var(--text-2);transition:transform 0.2s,color 0.2s; }
+.social-link:hover .sl-arrow { transform:translate(3px,-3px); color:var(--sl-color,var(--c-cyan)); }
+
+/* Info cards */
+.info-cards { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.info-card {
+  padding:24px 28px; background:var(--bg-1);
+  border:1px solid var(--line); border-top:none;
+}
+.info-card:nth-child(even) { border-left:none; }
+.ic-label { font-family:var(--font-mono);font-size:10px;color:var(--text-2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px; }
+.ic-val { font-family:var(--font-head);font-size:14px;font-weight:600; }
+.ic-val.avail { color:var(--c-green); }
+
+/* FAQ */
+#faq { background:var(--bg-1); }
+.faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.faq-item {
+  padding:40px 44px;
+  border:1px solid var(--line);
+  border-top:none; border-left:none;
+  position:relative;
+}
+.faq-item:nth-child(1),
+.faq-item:nth-child(2) { border-top:1px solid var(--line); }
+.faq-item:nth-child(odd) { border-left:1px solid var(--line); }
+.faq-q { font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text-0); }
+.faq-a { font-size:14px;line-height:1.8;color:var(--text-1); }
+
+/* BIG CTA STRIP */
+#cta-strip {
+  background:var(--bg-0);
+  border-top:1px solid var(--line);
+  padding:100px 64px;
+  text-align:center;
+  position:relative; overflow:hidden;
+}
+.cta-strip-bg {
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%, rgba(0,229,255,0.04) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cta-strip-title {
+  font-family:var(--font-head);
+  font-size:clamp(36px,6vw,72px);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-2px;
+  margin-bottom:28px;
+}
+.cta-strip-title .ghost-line {
+  display:block;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(0,229,255,0.2);
+}
+.cta-strip-sub {
+  font-size:16px; color:var(--text-1);
+  max-width:480px; margin:0 auto 48px; line-height:1.8;
+}
+.cta-strip-actions { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+
+@media(max-width:900px){
+  .page-header { padding:0 24px 56px; }
+  #contact-main { padding:60px 24px; }
+  .contact-grid { grid-template-columns:1fr; gap:56px; }
+  .form-row { grid-template-columns:1fr; }
+  .form-row .form-field:first-child input { border-right:1px solid var(--line); }
+  .info-cards { grid-template-columns:1fr; }
+  .info-card:nth-child(even) { border-left:1px solid var(--line); }
+  .faq-grid { grid-template-columns:1fr; }
+  .faq-item { border-left:1px solid var(--line); }
+  #cta-strip { padding:60px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="page-transition"></div>
+<div id="cur-dot"></div><div id="cur-ring"></div>
+
+<nav>
+  <a href="index.html" class="nav-logo">DN<span class="logo-dot"></span></a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="web.html">Web Dev</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="ph-grid"></div>
+  <div class="ph-glow-con"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="ph-eyebrow">Get In Touch</div>
+    <h1 class="ph-title">
+      <span class="ghost">LET'S</span>
+      <span class="solid">TALK</span>
+    </h1>
+  </div>
+</div>
+
+<!-- MAIN CONTACT -->
+<section id="contact-main">
+  <div class="contact-grid">
+
+    <!-- FORM -->
+    <div class="contact-form-wrap reveal">
+      <p class="cf-intro">Whether you've got a <span class="hi">game concept</span> that needs building, a <span class="hi">web project</span> that needs shipping, or just want to say hello — the inbox is open.</p>
+
+      <div id="contact-form-el" class="contact-form">
+        <!-- Type selector (no floating label — full label rows) -->
+        <div class="type-selector">
+          <div class="type-opt">
+            <input type="radio" name="type" id="t-game" value="game" checked>
+            <label for="t-game">🎮 Game Dev</label>
+          </div>
+          <div class="type-opt">
+            <input type="radio" name="type" id="t-web" value="web">
+            <label for="t-web">🌐 Web Dev</label>
+          </div>
+          <div class="type-opt">
+            <input type="radio" name="type" id="t-other" value="other">
+            <label for="t-other">💬 Other</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <input type="text" id="name" name="name" required autocomplete="off" placeholder=" ">
+            <label for="name">Your Name</label>
+          </div>
+          <div class="form-field">
+            <input type="email" id="email" name="email" required autocomplete="off" placeholder=" ">
+            <label for="email">Email Address</label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <input type="text" id="subject" name="subject" autocomplete="off" placeholder=" ">
+          <label for="subject">Project / Subject</label>
+        </div>
+
+        <div class="form-field">
+          <textarea id="message" name="message" required placeholder=" "></textarea>
+          <label for="message">Your Message</label>
+        </div>
+
+        <div class="cf-submit-row">
+          <span class="cf-note">Typical reply within 24hrs</span>
+          <button class="cf-submit" type="button" onclick="submitForm()">Send Message →</button>
+        </div>
+      </div>
+
+      <div class="form-success" id="form-success">
+        <div class="fs-icon">✓</div>
+        <div class="fs-title">Message Sent!</div>
+        <p class="fs-sub">Thanks for reaching out. I'll get back to you within 24 hours.</p>
+      </div>
+    </div>
+
+    <!-- ASIDE -->
+    <div class="contact-aside reveal reveal-d2">
+      <div class="ca-availability">
+        <div class="ca-av-dot"></div>
+        <div class="ca-av-text">
+          <div class="ca-av-status">Available for New Projects</div>
+          <div class="ca-av-note">Accepting freelance & collab from March 2025</div>
+        </div>
+      </div>
+
+      <!-- SOCIAL LINKS -->
+      <div class="social-links">
+
+        <!-- LinkedIn -->
+        <a href="https://linkedin.com/in/yourhandle" target="_blank" class="social-link" style="--sl-color:#0a66c2;">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">LinkedIn</div>
+            <div class="sl-handle">linkedin.com/in/yourhandle</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+        <!-- Email -->
+        <a href="mailto:hello@devname.gg" class="social-link" style="--sl-color:var(--c-cyan);">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">Email</div>
+            <div class="sl-handle">hello@devname.gg</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+        <!-- GitHub -->
+        <a href="https://github.com/yourhandle" target="_blank" class="social-link" style="--sl-color:#f0f0f0;">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">GitHub</div>
+            <div class="sl-handle">github.com/yourhandle</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+        <!-- Itch.io -->
+        <a href="https://yourhandle.itch.io" target="_blank" class="social-link" style="--sl-color:#fa5c5c;">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 6.023v1.006c0 1.248.672 2.33 1.697 2.928.15.086.302.158.452.218-.002.068-.006.136-.006.205C2.143 16.19 6.741 22.5 12 22.5c5.258 0 9.857-6.31 9.857-12.12 0-.069-.004-.137-.006-.205.15-.06.302-.132.452-.218C23.328 9.36 24 8.277 24 7.03V6.023c-.02-1.695-2.08-4.063-3.13-4.685-2.462-1.438-9.38-1.438-9.38-1.438s-6.917 0-9.36 1.438zM12 1.9c2.914 0 5.23.585 6.415 1.17L12 5.455 5.585 3.07C6.77 2.485 9.086 1.9 12 1.9zM4.07 4.5L12 7.37l7.93-2.87c.55.35 1.05.77 1.48 1.24L12 9.17 2.59 5.74c.43-.47.93-.89 1.48-1.24z"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">Itch.io</div>
+            <div class="sl-handle">yourhandle.itch.io</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+        <!-- Discord -->
+        <a href="#" class="social-link" style="--sl-color:#5865f2;">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">Discord</div>
+            <div class="sl-handle">yourhandle#0000</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+        <!-- Twitter / X -->
+        <a href="https://twitter.com/yourhandle" target="_blank" class="social-link" style="--sl-color:#e7e7e7;">
+          <div class="sl-icon">
+            <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </div>
+          <div class="sl-body">
+            <div class="sl-name">Twitter / X</div>
+            <div class="sl-handle">@yourhandle</div>
+          </div>
+          <div class="sl-arrow">↗</div>
+        </a>
+
+      </div>
+
+      <!-- INFO CARDS -->
+      <div class="info-cards">
+        <div class="info-card">
+          <div class="ic-label">Response Time</div>
+          <div class="ic-val">Within 24h</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Timezone</div>
+          <div class="ic-val">UTC / Remote</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Availability</div>
+          <div class="ic-val avail">Open Now</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-label">Contract Types</div>
+          <div class="ic-val" style="font-size:12px;">Freelance · Collab</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="s-wrap">
+  <div class="s-eyebrow reveal">Common Questions</div>
+  <h2 class="s-title reveal">FAQ</h2>
+  <div class="faq-grid">
+    <div class="faq-item reveal">
+      <div class="faq-q">What types of projects do you take on?</div>
+      <p class="faq-a">Game development (Unity/UE5, FPS, RPG, Indie), web applications, SaaS products, game landing pages, and APIs. Both solo and team projects. Open to rev-share on the right game projects.</p>
+    </div>
+    <div class="faq-item reveal reveal-d1">
+      <div class="faq-q">How much does it cost?</div>
+      <p class="faq-a">Rates depend on scope, complexity, and timeline. Small projects start from $500. Full-scope games or web apps are quoted per-project. Send details and I'll give you a real number fast.</p>
+    </div>
+    <div class="faq-item reveal reveal-d2">
+      <div class="faq-q">How long does a project take?</div>
+      <p class="faq-a">A tight web project can ship in 2–4 weeks. A polished indie game takes 3–12 months. I'll give you a timeline with milestones upfront and stick to it — no mystery deadlines.</p>
+    </div>
+    <div class="faq-item reveal reveal-d3">
+      <div class="faq-q">Do you work remotely?</div>
+      <p class="faq-a">100% remote, asynchronous-friendly. I've shipped projects across 4 timezones. You'll get consistent updates, clean documentation, and zero radio silence.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BIG CTA STRIP -->
+<section id="cta-strip">
+  <div class="cta-strip-bg"></div>
+  <div class="cta-strip-title reveal">
+    <span class="ghost-line">READY TO</span>
+    BUILD SOMETHING.
+  </div>
+  <p class="cta-strip-sub reveal">Stop thinking about it. Drop a message, send a DM, connect on LinkedIn. Let's figure out what we can build together.</p>
+  <div class="cta-strip-actions reveal">
+    <a href="mailto:hello@devname.gg" class="btn btn-fill">Email Me Directly</a>
+    <a href="https://linkedin.com/in/yourhandle" target="_blank" class="btn btn-ghost">Connect on LinkedIn</a>
+  </div>
+</section>
+
+<footer>
+  <div class="f-copy">© 2025 DEV_NAME · All rights reserved · Built with obsession</div>
+  <nav class="f-nav">
+    <a href="index.html">Home</a><a href="about.html">About</a><a href="games.html">Games</a><a href="web.html">Web</a>
+  </nav>
+  <div class="f-status"><div class="f-dot"></div>Open to work</div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+function submitForm(){
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const msg = document.getElementById('message').value.trim();
+  if(!name || !email || !msg){ alert('Please fill in Name, Email, and Message.'); return; }
+  document.getElementById('contact-form-el').style.display = 'none';
+  document.getElementById('form-success').classList.add('show');
+}
+</script>
+</body>
+</html>
