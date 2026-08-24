@@ -40,6 +40,14 @@ export const PROJECTS: Project[] = [
     href: "https://github.com/gomezdevelops",
     accent: "coral2",
   },
+  {
+    index: "05",
+    title: "Job Tracker - Career Management Application",
+    tags: ["React", "Vite", "Tailwind CSS", "FastAPI", "PostgreSQL", "SQLAlchemy", "Alembic"],
+    desc: "A full-stack job hunt command center - pipelines, priorities, and deadlines on one side, an AI resume-to-JD matcher with hash-based caching and skill-gap analytics on the other, all wired into a dashboard that surfaces what's actually urgent.",
+    href: "https://github.com/gomezdevelops/job-tracker",
+    accent: "violet",
+  },
 ];
 
 export interface BuildCard {
